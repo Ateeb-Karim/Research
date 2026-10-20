@@ -3,16 +3,9 @@ import Card from "./components/card";
 
 interface Product {
   id: number;
-  title: string;
   description: string;
   price: number;
-  discountPercentage: number;
-  rating: number;
-  stock: number;
-  brand: string;
-  category: string;
   thumbnail: string;
-  images: string[];
 }
 
 function App() {
@@ -38,6 +31,7 @@ function App() {
         {data.products.slice(0, 30).map((product: Product, index: number) => (
           <Card
             key={product.id}
+            image={product.thumbnail}
             number={index + 1}
             description={product.description}
             price={product.price.toString()}

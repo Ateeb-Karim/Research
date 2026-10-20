@@ -1,11 +1,12 @@
-import { Image, MoveLeft } from "lucide-react";
+import { MoveLeft } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 
 export default function Product() {
   const navigate = useNavigate();
 
-  const { number, description, price } = useParams<{
+  const { number, image, description, price } = useParams<{
     number: string;
+    image: string;
     description: string;
     price: string;
   }>();
@@ -20,7 +21,11 @@ export default function Product() {
       </div>
       <div className="h-full flex flex-col gap-2 overflow-hidden">
         <div className="flex items-center justify-center bg-blue-800 w-full rounded-3xl h-1/2">
-          <Image />
+          <img
+            src={decodeURIComponent(image)}
+            alt={number}
+            className="w-full h-full object-contain"
+          />
         </div>
         <div className="w-full flex flex-row gap-2 justify-center items-center">
           <span className="w-5 h-5 rounded-full bg-red-500"></span>
