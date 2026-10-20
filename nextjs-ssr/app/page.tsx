@@ -5,11 +5,13 @@ interface Product {
   id: number;
   description: string;
   price: number;
+  thumbnail: string;
 }
 
 export default async function Home() {
   const res = await fetch("https://dummyjson.com/products?limit=30");
   const data = await res.json();
+  console.log(data);
 
   return (
     <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col gap-3 overflow-auto">
@@ -23,6 +25,7 @@ export default async function Home() {
             <Card
               key={product.id}
               id={product.id}
+              image={product.thumbnail}
               number={index + 1}
               description={product.description}
               price={product.price.toString()}

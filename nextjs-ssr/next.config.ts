@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
 
   cacheComponents: false,
 
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.dummyjson.com",
+        pathname: "/product-images/**",
+      },
+    ],
+  },
+
   turbopack: {
     rules: {
       "*.css": {

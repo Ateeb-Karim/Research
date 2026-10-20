@@ -1,4 +1,5 @@
-import { ImageDown, MoveLeft } from "lucide-react";
+import { MoveLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export default async function Product({
@@ -6,11 +7,12 @@ export default async function Product({
 }: {
   searchParams: Promise<{
     number: number;
+    image: string;
     description: string;
     price: string;
   }>;
 }) {
-  const { number, description, price } = await searchParams;
+  const { number, image, description, price } = await searchParams;
 
   return (
     <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col gap-3">
@@ -22,7 +24,7 @@ export default async function Product({
       </div>
       <div className="h-full flex flex-col gap-2 overflow-hidden">
         <div className="flex items-center justify-center bg-blue-800 w-full rounded-3xl h-1/2">
-          <ImageDown size={140} />
+          <Image src={image} alt={number.toString()} width={240} height={240} />
         </div>
         <div className="w-full flex flex-row gap-2 justify-center items-center">
           <span className="w-5 h-5 rounded-full bg-red-500"></span>
