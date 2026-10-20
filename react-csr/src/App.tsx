@@ -20,14 +20,13 @@ function App() {
 
   useEffect(() => {
     const fetchingData = async () => {
-      const fetchedData = await fetch("https://dummyjson.com/products?limit=30").then(
-        (res) => res.json(),
-      );
+      const fetchedData = await fetch(
+        "https://dummyjson.com/products?limit=30",
+      ).then((res) => res.json());
       setData(fetchedData);
     };
     fetchingData();
   }, []);
-
 
   return (
     <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col gap-3 overflow-auto">
@@ -37,7 +36,12 @@ function App() {
       </div>
       <div className="grid grid-cols-5 gap-3">
         {data.products.slice(0, 30).map((product: Product, index: number) => (
-          <Card key={product.id} number={index + 1} price={product.price.toString()} />
+          <Card
+            key={product.id}
+            number={index + 1}
+            description={product.description}
+            price={product.price.toString()}
+          />
         ))}
       </div>
     </div>

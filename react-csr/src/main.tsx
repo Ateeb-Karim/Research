@@ -10,11 +10,11 @@ const router = createBrowserRouter([
     element: <App />,
   },
   {
-    path: "/product/:number/:description",
+    path: "/product/:number/:description/:price",
     element: <Product />,
-  }
-])
+  },
+]);
 
 createRoot(document.getElementById("root")!).render(
-    <RouterProvider router={router} />
+  <RouterProvider router={router} />,
 );
