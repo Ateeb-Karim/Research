@@ -1,29 +1,42 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { MoveLeft } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+
+interface ProductData {
+  id: number;
+  title: string;
+  description: string;
+  price: number;
+  thumbnail: string;
+}
 
 export default function Product() {
-  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+  const [product, setProduct] = useState<ProductData | null>(null);
 
-  const { number, image, description, price } = useParams<{
-    number: string;
-    image: string;
-    description: string;
-    price: string;
-  }>();
+  useEffect(() => {
+    fetch(`https://dummyjson.com/products/${id}`)
+      .then((res) => res.json())
+      .then(setProduct);
+  }, [id]);
+
+  if (!product) {
+    return <div className="h-screen w-full bg-gray-900" />;
+  }
 
   return (
     <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col gap-3">
       <div className="flex w-full">
-        <div className="flex items-center gap-2" onClick={() => navigate("/")}>
+        <Link to="/" className="flex items-center gap-2">
           <MoveLeft />
           <p>back to products</p>
-        </div>
+        </Link>
       </div>
       <div className="h-full flex flex-col gap-2 overflow-hidden">
         <div className="flex items-center justify-center bg-blue-800 w-full rounded-3xl h-1/2">
           <img
-            src={decodeURIComponent(image)}
-            alt={number}
+            src={product.thumbnail}
+            alt={product.title}
             className="w-full h-full object-contain"
           />
         </div>
@@ -33,12 +46,12 @@ export default function Product() {
           <span className="w-5 h-5 rounded-full bg-white"></span>
         </div>
         <div className="flex items-center justify-between w-full">
-          <h3 className="capitalize font-medium text-lg">product {number}</h3>
-          <h3 className="text-red-300 text-lg">${price}</h3>
+          <h3 className="capitalize font-medium text-lg">{product.title}</h3>
+          <h3 className="text-red-300 text-lg">${product.price}</h3>
         </div>
         <div className="border-t border-b border-white py-3 px-5 rounded-2xl">
           <p className="text-sm font-light text-justify">
-            {decodeURIComponent(description)}
+            {product.description}
           </p>
         </div>
       </div>

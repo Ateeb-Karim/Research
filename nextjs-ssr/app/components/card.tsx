@@ -1,38 +1,25 @@
-import Image from "next/image";
 import Link from "next/link";
 
 export default function Card({
   id,
   image,
-  number,
-  description,
+  title,
   price,
 }: {
   id: number;
   image: string;
-  number: number;
-  description: string;
-  price: string;
+  title: string;
+  price: number;
 }) {
   return (
     <Link
-      href={{
-        pathname: `/product/${id}`,
-        query: {
-          image,
-          number,
-          description,
-          price,
-        },
-      }}
-      className="w-fit min-w-fit min-h-fit h-fit bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl hover:cursor-pointer hover:scale-105 transition-all duration-300"
+      href={`/products/${id}`}
+      className="flex flex-col gap-2 rounded-2xl bg-blue-800 p-3"
     >
-      <div className="h-[80%] bg-blue-900 flex items-center justify-center p-8">
-        <Image src={image} alt={number.toString()} width={240} height={240} />
-      </div>
-      <div className="h-[20%] p-3 flex flex-col items-start capitalize">
-        <h1>product {number}</h1>
-        <h2>${price}</h2>
+      <img src={image} alt={title} width={240} height={240} />
+      <div className="flex items-center justify-between">
+        <h3 className="capitalize font-medium text-sm">{title}</h3>
+        <h3 className="text-red-300 text-sm">${price}</h3>
       </div>
     </Link>
   );

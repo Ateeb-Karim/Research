@@ -10,7 +10,7 @@ const router = createBrowserRouter([
     element: <App />,
   },
   {
-    path: "/product/:number/:description/:price",
+    path: "/products/:id",
     element: <Product />,
   },
 ]);
