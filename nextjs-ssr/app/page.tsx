@@ -22,6 +22,7 @@ export default async function Home() {
           (product: Product, index: number): JSX.Element => (
             <Card
               key={product.id}
+              id={product.id}
               number={index + 1}
               description={product.description}
               price={product.price.toString()}

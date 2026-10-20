@@ -1,13 +1,17 @@
 import { ImageDown, MoveLeft } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 
-export default function Product() {
-  const { number, description, price } = useParams<{
-    number: string;
+export default async function Product({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    number: number;
     description: string;
     price: string;
-  }>();
+  }>;
+}) {
+  const { number, description, price } = await searchParams;
+
   return (
     <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col gap-3">
       <div className="flex w-full">
@@ -30,9 +34,7 @@ export default function Product() {
           <h3 className="text-red-300 text-lg">${price}</h3>
         </div>
         <div className="border-t border-b border-white py-3 px-5 rounded-2xl">
-          <p className="text-sm font-light text-justify">
-            {decodeURIComponent(description)}
-          </p>
+          <p className="text-sm font-light text-justify">{description}</p>
         </div>
       </div>
     </div>
