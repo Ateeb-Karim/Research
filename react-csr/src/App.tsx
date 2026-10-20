@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import Card from "./component/card";
+import Card from "./components/card";
 
 interface Product {
   id: number;

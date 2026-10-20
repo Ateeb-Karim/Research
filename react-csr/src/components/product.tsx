@@ -18,7 +18,7 @@ export default function Product() {
           <p>back to products</p>
         </div>
       </div>
-      <div className="h-full flex flex-col gap-2">
+      <div className="h-full flex flex-col gap-2 overflow-hidden">
         <div className="flex items-center justify-center bg-blue-800 w-full rounded-3xl h-1/2">
           <Image />
         </div>

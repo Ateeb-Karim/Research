@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Product from "./component/product.tsx";
+import Product from "./components/product.tsx";
 
 const router = createBrowserRouter([
   {
