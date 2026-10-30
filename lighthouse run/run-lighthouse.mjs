@@ -17,10 +17,10 @@ const APPS = [
   { name: "react-csr", baseUrl: "https://research-react-csr.vercel.app" },
   { name: "nextjs-ssr", baseUrl: "https://research-b4mo.vercel.app" }, // update if you renamed the project
 ];
-const PAGES = [
-  { name: "list", path: "/" },
-  { name: "detail", path: "/product/1" },
-];
+// const PAGES = [
+//   { name: "list", path: "/" },
+//   { name: "detail", path: "/product/1" },
+// ];
 const RUNS = 20; // runs per app x page x condition
 const CPU_SLOWDOWN = 4; // use the same value for every run; lower it (2 or 3) if your laptop triggers the CPU warning
 const PAUSE_MS = 2000; // pause between runs

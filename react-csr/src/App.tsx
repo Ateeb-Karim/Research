@@ -17,6 +17,14 @@ export default function App() {
       .then((data) => setProducts(data.products));
   }, []);
 
+  if (!products) {
+    return (
+      <div className="card">
+        <p>no items to show</p>
+      </div>
+    );
+  }
+
   return (
     <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col gap-3 overflow-auto">
       <div className="flex items-center justify-between">
