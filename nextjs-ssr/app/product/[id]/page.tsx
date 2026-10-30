@@ -1,4 +1,5 @@
 import { MoveLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ export default async function Product({
       </div>
       <div className="h-full flex flex-col gap-2 overflow-hidden">
         <div className="flex items-center justify-center bg-blue-800 w-full rounded-3xl h-1/2">
-          <img
+          <Image
             src={product.thumbnail}
             alt={product.title}
             width={240}
