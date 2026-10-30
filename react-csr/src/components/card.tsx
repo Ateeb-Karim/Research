@@ -13,7 +13,7 @@ export default function Card({
 }) {
   return (
     <Link
-      to={`/products/${id}`}
+      to={`/product/${id}`}
       className="block w-30 h-fit bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl hover:scale-105 transition-all duration-300"
     >
       <div className="h-[80%] bg-blue-900 flex items-center justify-center p-8">
