@@ -13,6 +13,9 @@ export default async function Product({
   const res = await fetch(`https://dummyjson.com/products/${id}`, {
     cache: "no-store",
   });
+  if (!res.ok) {
+    throw new Error(`Failed to load product ${id}: HTTP ${res.status}`);
+  }
   const product = await res.json();
 
   return (
@@ -47,6 +50,12 @@ export default async function Product({
           </p>
         </div>
       </div>
+
+      <script
+        dangerouslySetInnerHTML={{
+          __html: 'performance.mark("products-visible")',
+        }}
+      />
     </div>
   );
 }

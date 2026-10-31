@@ -10,15 +10,73 @@ interface ProductData {
   thumbnail: string;
 }
 
+async function fetchProduct(
+  id: string,
+  signal: AbortSignal,
+  retries = 3,
+): Promise<ProductData> {
+  for (let attempt = 0; attempt < retries; attempt++) {
+    try {
+      const res = await fetch(`https://dummyjson.com/products/${id}`, {
+        signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (err) {
+      if (signal.aborted) throw err;
+      if (attempt === retries - 1) throw err;
+      console.warn("retry", attempt + 1);
+      await new Promise((r) => setTimeout(r, 500 * 2 ** attempt));
+    }
+  }
+  throw new Error("Failed to load product");
+}
+
 export default function Product() {
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<ProductData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    fetch(`https://dummyjson.com/products/${id}`)
-      .then((res) => res.json())
-      .then(setProduct);
-  }, [id]);
+    if (!id) return;
+    const controller = new AbortController();
+    setProduct(null);
+    setError(null);
+
+    fetchProduct(id, controller.signal)
+      .then(setProduct)
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setError(err instanceof Error ? err.message : "Something went wrong");
+      });
+
+    return () => controller.abort();
+  }, [id, reloadKey]);
+
+  useEffect(() => {
+    if (product) {
+      performance.mark("products-visible");
+    }
+  }, [product]);
+
+  if (error) {
+    return (
+      <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col items-start gap-3">
+        <Link to="/" className="flex items-center gap-2">
+          <MoveLeft />
+          <p>back to products</p>
+        </Link>
+        <p>Failed to load product ({error}).</p>
+        <button
+          className="px-3 py-1 rounded bg-blue-600 hover:bg-blue-500"
+          onClick={() => setReloadKey((k) => k + 1)}
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   if (!product) {
     return <div className="h-screen w-full bg-gray-900" />;
