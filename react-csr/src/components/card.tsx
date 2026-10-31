@@ -14,14 +14,18 @@ export default function Card({
   return (
     <Link
       to={`/product/${id}`}
-      className="block w-30 h-fit bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl hover:scale-105 transition-all duration-300"
+      className="flex flex-col gap-2 rounded-2xl bg-blue-800 p-3"
     >
-      <div className="h-[80%] bg-blue-900 flex items-center justify-center p-8">
-        <img src={image} alt={title} className="w-full h-full object-contain" />
-      </div>
-      <div className="h-[20%] px-3 flex flex-col items-start capitalize">
-        <h1>{title}</h1>
-        <h2>${price}</h2>
+      <img
+        src={image}
+        alt={title}
+        width={240}
+        height={240}
+        className="rounded-lg"
+      />
+      <div className="flex items-center justify-between">
+        <h3 className="capitalize font-medium text-sm">{title}</h3>
+        <h3 className="text-red-300 text-sm">${price}</h3>
       </div>
     </Link>
   );
