@@ -13,6 +13,9 @@ export default async function Home() {
   const res = await fetch("https://dummyjson.com/products?limit=30", {
     cache: "no-store",
   });
+  if (!res.ok) {
+    throw new Error(`Failed to load products: HTTP ${res.status}`);
+  }
   const data: { products: Product[] } = await res.json();
 
   return (
@@ -32,6 +35,12 @@ export default async function Home() {
           />
         ))}
       </div>
+
+      <script
+        dangerouslySetInnerHTML={{
+          __html: 'performance.mark("products-visible")',
+        }}
+      />
     </div>
   );
 }
