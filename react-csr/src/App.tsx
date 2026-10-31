@@ -36,6 +36,10 @@ export default function App() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (!loading && !error && products.length > 0) {
+      performance.mark("products-visible");
+    }
+
     const controller = new AbortController();
     setLoading(true);
     setError(null);
@@ -51,7 +55,7 @@ export default function App() {
       });
 
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [reloadKey, loading, error, products]);
 
   return (
     <div className="text-white h-screen w-full bg-gray-900 p-5 flex flex-col gap-3 overflow-auto">
