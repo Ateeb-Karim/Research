@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 export default function Card({
@@ -17,7 +16,8 @@ export default function Card({
       href={`/product/${id}`}
       className="flex flex-col gap-2 rounded-2xl bg-blue-800 p-3"
     >
-      <Image
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
         src={image}
         alt={title}
         width={240}
