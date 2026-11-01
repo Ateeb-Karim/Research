@@ -21,7 +21,7 @@ const PAGES = [
   { name: "list", path: "/" },
   { name: "detail", path: "/product/1" },
 ];
-const RUNS = 2; // test with 2 first, then change to 20 for the full run
+const RUNS = 20; // test with 2 first, then change to 20 for the full run
 const CPU_SLOWDOWN = 4; // same value for every run; lower it (2 or 3) if your laptop triggers the CPU warning
 const PAUSE_MS = 2000; // pause between runs
 // ----------------------------------------
