@@ -8,6 +8,8 @@
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage{hyperref}
+\usepackage{pgfplots}
+\pgfplotsset{compat=newest}
 
 \begin{document}
 	
@@ -16,14 +18,14 @@
 	\author{
 		\IEEEauthorblockN{Ateeb Karim}
 		\IEEEauthorblockA{Department of Information Technology\\
-			SLPS College, University of Malakand\\
-			Khyber Pakhtunkhwa, Pakistan}
+			University of Malakand\\
+		}
 	}
 	
 	\maketitle
 	
 	\begin{abstract}
-		Write a short summary here: the problem, what you did, the main result, and the conclusion.
+		Server-side rendering (SSR) is widely expected to improve page loading compared with client-side rendering (CSR), especially on constrained networks, but many comparisons rely on single pages, manual measurements, or unrelated sites. This paper replicates and extends a recent React versus Next.js study by building two functionally equivalent applications that differ only in their rendering method: a React (CSR) application and a Next.js (SSR) application, both deployed on Vercel and fetching live data from a public API. Each application was measured with Lighthouse, with 20 runs per page and condition, both unthrottled and under simulated slow 4G with a 4$\times$ CPU slowdown. The metrics were First Contentful Paint (FCP), Largest Contentful Paint (LCP), Total Blocking Time (TBT), and a custom mark recording when the product content becomes visible. Next.js had a lower median LCP in all four configurations, with reductions of 28.8\% to 50.9\%, and all four differences were significant under Mann-Whitney U tests with Holm correction. Results for the other metrics were mixed: FCP was significantly lower for React on the slow 4G detail page, Next.js had a higher TBT under slow 4G (though below 140~ms), and the visibility mark differed significantly only on the unthrottled list page. The findings indicate that the advantage of SSR is clearest for the time at which the main content appears, and that FCP alone can give a different picture.
 	\end{abstract}
 	
 	\begin{IEEEkeywords}
@@ -45,7 +47,7 @@
 	\begin{itemize}
 		\item A replication and extension of an existing React versus Next.js performance study, using automated Lighthouse measurements and metrics (LCP and TBT) that earlier comparisons did not report.
 		\item A controlled experimental setup in which the two applications differ only in their rendering method.
-		\item A repeated-measures evaluation with 20 Lighthouse runs per application, page, and condition, reported separately for unthrottled and slow 4G settings.
+		\item A repeated-measures evaluation with 20 Lighthouse runs per application, page, and condition, reported separately for unthrottled and slow 4G settings and compared with Mann-Whitney U tests.
 	\end{itemize}
 	
 	The rest of this paper is organized as follows. Section~II reviews related work, Section~III describes the methodology, Section~IV presents the results, Section~V discusses them, and Section~VI concludes.
@@ -83,113 +85,174 @@
 	Because LCP can be triggered by an element that appears before the data-driven content (for example, a page heading), a custom measurement was added to both applications. A \texttt{performance.mark} named \texttt{products-visible} is recorded when the product content is first visible, and its timestamp is reported as an additional metric (\texttt{products\_visible\_ms}).
 	
 	\subsection{Experimental Procedure}
-	Measurements were automated with a Node.js script that runs Lighthouse programmatically. Each application was tested on two pages (the list page and the detail page \texttt{/product/1}) under two network conditions: unthrottled and throttled to a slow 4G profile. Each combination of application, page, and condition was run 20 times, giving $2 \times 2 \times 2 \times 20 = 160$ runs in total. The two applications were alternated on each run, so that temporary variation in the local network or the DummyJSON API affected both applications similarly. Raw results were saved to a CSV file, and a second script aggregated them into summary statistics.The script rejected any run in which the page failed to load, the main document did not return HTTP 200, or a metric was missing; all 160 runs completed successfully.
+	Measurements were automated with a Node.js script that runs Lighthouse programmatically. Each application was tested on two pages (the list page and the detail page \texttt{/product/1}) under two network conditions: unthrottled and throttled to a slow 4G profile. Each combination of application, page, and condition was run 20 times, giving $2 \times 2 \times 2 \times 20 = 160$ runs in total. The two applications were alternated on each run, so that temporary variation in the local network or the DummyJSON API affected both applications similarly. Raw results were saved to a CSV file, and a second script aggregated them into summary statistics. The script rejected any run in which the page failed to load, the main document did not return HTTP 200, or a metric was missing; all 160 runs completed successfully.
 	
-\subsection{Experimental Environment}
-All tests were run on a single laptop with an Intel Core i5 processor, 8~GB of RAM, and Windows~11 Pro, using Lighthouse version \textbf{[13.6.0]} and Google Chrome version \textbf{[157.0.8103.52]}. Each run launched a fresh headless Chrome instance, so no cache was shared between runs. Lighthouse's default mobile emulation was used, with only the performance category enabled.
-
-Two network and CPU conditions were tested. In the \emph{unthrottled} condition, no throttling was applied (Lighthouse throttling method \texttt{provided}), so pages were loaded over the laptop's own connection at its native CPU speed. In the \emph{slow 4G} condition, Lighthouse's simulated throttling was used with a round-trip time of 150~ms, a throughput of 1638.4~Kbps (approximately 1.6~Mbps), and a 4$\times$ CPU slowdown. A two-second pause separated consecutive runs. Results are summarized using the median of the 20 runs per configuration, together with the minimum and maximum values.
+	\subsection{Experimental Environment}
+	All tests were run on a single laptop with an Intel Core i5 processor, 8~GB of RAM, and Windows~11 Pro, using Lighthouse version 13.6.0 and Google Chrome version 157.0.8103.52. Each run launched a fresh headless Chrome instance, so no cache was shared between runs. Lighthouse's default mobile emulation was used, with only the performance category enabled.
 	
-\section{Results}
-Table~\ref{tab:lcp} reports the median Largest Contentful Paint (LCP), the primary metric, over 20 runs for each application, page, and condition. The last column gives the relative difference of the Next.js (SSR) median with respect to the React (CSR) median, $\Delta = (\mathrm{SSR}-\mathrm{CSR})/\mathrm{CSR}$, so a negative value means SSR was faster. The same convention is used for the other tables.
-
-\begin{table}[t]
-	\caption{Median LCP (ms), 20 runs per configuration}
-	\label{tab:lcp}
-	\centering
-	\footnotesize
-	\setlength{\tabcolsep}{4pt}
-	\begin{tabular}{@{}llrrr@{}}
-		\toprule
-		Page & Condition & CSR & SSR & $\Delta$ \\
-		\midrule
-		List   & Unthrottled & 2602.3 & 1398.0 & $-46.3\%$ \\
-		List   & Slow 4G     & 2634.8 & 1292.6 & $-50.9\%$ \\
-		Detail & Unthrottled & 2560.7 & 1279.5 & $-50.0\%$ \\
-		Detail & Slow 4G     & 2518.2 & 1791.8 & $-28.8\%$ \\
-		\bottomrule
-	\end{tabular}
-\end{table}
-
-Next.js had a lower median LCP than React in all four configurations. The reduction ranged from 28.8\% (detail page, slow 4G) to 50.9\% (list page, slow 4G). Variability also differed between the applications. Under the unthrottled condition, the LCP of the React detail page ranged from 1114.0 to 7282.2~ms across runs, compared with 963.9 to 2083.4~ms for Next.js. Under slow 4G, the LCP of the React list page ranged from 1628.6 to 3026.5~ms, compared with 1235.4 to 1404.6~ms for Next.js.
-
-Table~\ref{tab:fcp} reports the median First Contentful Paint (FCP). Under the unthrottled condition, Next.js had the lower FCP on both pages. Under slow 4G the order reversed: React had the lower median FCP on both pages (1072.6 and 1020.2~ms, against 1292.6 and 1213.9~ms for Next.js).
-
-\begin{table}[t]
-	\caption{Median FCP (ms), 20 runs per configuration}
-	\label{tab:fcp}
-	\centering
-	\footnotesize
-	\setlength{\tabcolsep}{4pt}
-	\begin{tabular}{@{}llrrr@{}}
-		\toprule
-		Page & Condition & CSR & SSR & $\Delta$ \\
-		\midrule
-		List   & Unthrottled & 1948.8 & 1398.0 & $-28.3\%$ \\
-		List   & Slow 4G     & 1072.6 & 1292.6 & $+20.5\%$ \\
-		Detail & Unthrottled & 2476.3 & 1268.7 & $-48.8\%$ \\
-		Detail & Slow 4G     & 1020.2 & 1213.9 & $+19.0\%$ \\
-		\bottomrule
-	\end{tabular}
-\end{table}
-
-Table~\ref{tab:tbt} reports the median Total Blocking Time (TBT). Median TBT was 0~ms for both applications on both pages in the unthrottled condition, apart from 7.3~ms for the Next.js detail page. Under slow 4G, Next.js had the higher median TBT on both pages (85.5 and 72.5~ms, against 75.0 and 23.5~ms for React). All values stayed below 140~ms.
-
-\begin{table}[t]
-	\caption{Median TBT (ms), 20 runs per configuration}
-	\label{tab:tbt}
-	\centering
-	\footnotesize
-	\setlength{\tabcolsep}{4pt}
-	\begin{tabular}{@{}llrr@{}}
-		\toprule
-		Page & Condition & CSR & SSR \\
-		\midrule
-		List   & Unthrottled & 0.0  & 0.0  \\
-		List   & Slow 4G     & 75.0 & 85.5 \\
-		Detail & Unthrottled & 0.0  & 7.3  \\
-		Detail & Slow 4G     & 23.5 & 72.5 \\
-		\bottomrule
-	\end{tabular}
-\end{table}
-
-Finally, Table~\ref{tab:pv} reports the median time at which the product content became visible, measured with the custom \texttt{products-visible} performance mark. Next.js had the lower median on all four configurations, although the differences under slow 4G were small for the list page (1212.2 against 1198.8~ms). Because these marks are recorded by the page itself, they are not rescaled by Lighthouse's simulated throttling and are therefore not directly comparable with the simulated LCP and FCP values in the slow 4G rows.
-
-\begin{table}[t]
-	\caption{Median time to products visible (ms)}
-	\label{tab:pv}
-	\centering
-	\footnotesize
-	\setlength{\tabcolsep}{4pt}
-	\begin{tabular}{@{}llrr@{}}
-		\toprule
-		Page & Condition & CSR & SSR \\
-		\midrule
-		List   & Unthrottled & 2266.5 & 1274.1 \\
-		List   & Slow 4G     & 1212.2 & 1198.8 \\
-		Detail & Unthrottled & 1187.8 & 1132.7 \\
-		Detail & Slow 4G     & 1038.5 & 936.9  \\
-		\bottomrule
-	\end{tabular}
-\end{table}
+	Two network and CPU conditions were tested. In the \emph{unthrottled} condition, no throttling was applied (Lighthouse throttling method \texttt{provided}), so pages were loaded over the laptop's own connection at its native CPU speed. In the \emph{slow 4G} condition, Lighthouse's simulated throttling was used with a round-trip time of 150~ms, a throughput of 1638.4~Kbps (approximately 1.6~Mbps), and a 4$\times$ CPU slowdown. A two-second pause separated consecutive runs. Results are summarized using the median of the 20 runs per configuration, together with the minimum and maximum values.
+	
+	\subsection{Statistical Analysis}
+	For each metric (LCP, FCP, and the products-visible mark), page, and condition, we compared the 20 React runs with the 20 Next.js runs using a two-sided Mann-Whitney U test, a rank-based test that does not assume normally distributed timings. This gave 12 tests, and we adjusted the $p$-values with the Holm method to control the family-wise error rate, treating an adjusted $p < 0.05$ as significant. As an effect size we report the rank-biserial correlation $r = 2U/(n_1 n_2) - 1$, which ranges from $-1$ to $+1$ and is positive when the React values tend to be larger, that is, when Next.js is faster. TBT was not tested because most of its values were zero. Runs were treated as independent samples even though the two applications were alternated.
+	
+	\section{Results}
+	Table~\ref{tab:lcp} reports the median Largest Contentful Paint (LCP), the primary metric, over 20 runs for each application, page, and condition. The last column gives the relative difference of the Next.js (SSR) median with respect to the React (CSR) median, $\Delta = (\mathrm{SSR}-\mathrm{CSR})/\mathrm{CSR}$, so a negative value means SSR was faster. The same convention is used for the other tables.
+	
+	\begin{table}[t]
+		\caption{Median LCP (ms), 20 runs per configuration}
+		\label{tab:lcp}
+		\centering
+		\footnotesize
+		\setlength{\tabcolsep}{4pt}
+		\begin{tabular}{@{}llrrr@{}}
+			\toprule
+			Page & Condition & CSR & SSR & $\Delta$ \\
+			\midrule
+			List   & Unthrottled & 2602.3 & 1398.0 & $-46.3\%$ \\
+			List   & Slow 4G     & 2634.8 & 1292.6 & $-50.9\%$ \\
+			Detail & Unthrottled & 2560.7 & 1279.5 & $-50.0\%$ \\
+			Detail & Slow 4G     & 2518.2 & 1791.8 & $-28.8\%$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Next.js had a lower median LCP than React in all four configurations (Fig.~\ref{fig:lcp}). The reduction ranged from 28.8\% (detail page, slow 4G) to 50.9\% (list page, slow 4G). Variability also differed between the applications. Under the unthrottled condition, the LCP of the React detail page ranged from 1114.0 to 7282.2~ms across runs, compared with 963.9 to 2083.4~ms for Next.js. Under slow 4G, the LCP of the React list page ranged from 1628.6 to 3026.5~ms, compared with 1235.4 to 1404.6~ms for Next.js.
+	
+	\begin{figure}[t]
+		\centering
+		\begin{tikzpicture}
+			\begin{axis}[
+				ybar,
+				bar width=9pt,
+				width=\columnwidth,
+				height=5.8cm,
+				ylabel={Median LCP (ms)},
+				ymin=0, ymax=3300,
+				xtick={0,1,2,3},
+				xticklabels={List\\unthrottled, List\\slow 4G, Detail\\unthrottled, Detail\\slow 4G},
+				x tick label style={font=\scriptsize, align=center},
+				y tick label style={font=\scriptsize},
+				enlarge x limits=0.15,
+				legend style={at={(0.5,1.04)}, anchor=south, legend columns=-1, font=\footnotesize},
+				nodes near coords,
+				nodes near coords style={font=\tiny, /pgf/number format/.cd, fixed, precision=0},
+				ymajorgrids=true,
+				grid style={gray!25},
+				]
+				\addplot[fill=gray!35, draw=black] coordinates {(0,2602.3) (1,2634.8) (2,2560.7) (3,2518.2)};
+				\addplot[fill=black!75, draw=black] coordinates {(0,1398.0) (1,1292.6) (2,1279.5) (3,1791.8)};
+				\legend{React (CSR), Next.js (SSR)}
+			\end{axis}
+		\end{tikzpicture}
+		\caption{Median LCP by page and condition, 20 runs per configuration.}
+		\label{fig:lcp}
+	\end{figure}
+	
+	Table~\ref{tab:fcp} reports the median First Contentful Paint (FCP). Under the unthrottled condition, Next.js had the lower FCP on both pages. Under slow 4G the order reversed: React had the lower median FCP on both pages (1072.6 and 1020.2~ms, against 1292.6 and 1213.9~ms for Next.js).
+	
+	\begin{table}[t]
+		\caption{Median FCP (ms), 20 runs per configuration}
+		\label{tab:fcp}
+		\centering
+		\footnotesize
+		\setlength{\tabcolsep}{4pt}
+		\begin{tabular}{@{}llrrr@{}}
+			\toprule
+			Page & Condition & CSR & SSR & $\Delta$ \\
+			\midrule
+			List   & Unthrottled & 1948.8 & 1398.0 & $-28.3\%$ \\
+			List   & Slow 4G     & 1072.6 & 1292.6 & $+20.5\%$ \\
+			Detail & Unthrottled & 2476.3 & 1268.7 & $-48.8\%$ \\
+			Detail & Slow 4G     & 1020.2 & 1213.9 & $+19.0\%$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Table~\ref{tab:tbt} reports the median Total Blocking Time (TBT). Median TBT was 0~ms for both applications on both pages in the unthrottled condition, apart from 7.3~ms for the Next.js detail page. Under slow 4G, Next.js had the higher median TBT on both pages (85.5 and 72.5~ms, against 75.0 and 23.5~ms for React). All values stayed below 140~ms.
+	
+	\begin{table}[t]
+		\caption{Median TBT (ms), 20 runs per configuration}
+		\label{tab:tbt}
+		\centering
+		\footnotesize
+		\setlength{\tabcolsep}{4pt}
+		\begin{tabular}{@{}llrr@{}}
+			\toprule
+			Page & Condition & CSR & SSR \\
+			\midrule
+			List   & Unthrottled & 0.0  & 0.0  \\
+			List   & Slow 4G     & 75.0 & 85.5 \\
+			Detail & Unthrottled & 0.0  & 7.3  \\
+			Detail & Slow 4G     & 23.5 & 72.5 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Finally, Table~\ref{tab:pv} reports the median time at which the product content became visible, measured with the custom \texttt{products-visible} performance mark. Next.js had the lower median on all four configurations, although the differences under slow 4G were small for the list page (1212.2 against 1198.8~ms). Because these marks are recorded by the page itself, they are not rescaled by Lighthouse's simulated throttling and are therefore not directly comparable with the simulated LCP and FCP values in the slow 4G rows.
+	
+	\begin{table}[t]
+		\caption{Median time to products visible (ms)}
+		\label{tab:pv}
+		\centering
+		\footnotesize
+		\setlength{\tabcolsep}{4pt}
+		\begin{tabular}{@{}llrr@{}}
+			\toprule
+			Page & Condition & CSR & SSR \\
+			\midrule
+			List   & Unthrottled & 2266.5 & 1274.1 \\
+			List   & Slow 4G     & 1212.2 & 1198.8 \\
+			Detail & Unthrottled & 1187.8 & 1132.7 \\
+			Detail & Slow 4G     & 1038.5 & 936.9  \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	Table~\ref{tab:stats} reports the Mann-Whitney U tests. For LCP, all four differences were significant after Holm correction (adjusted $p \le 0.022$), with large effect sizes ($r$ between 0.54 and 1.00). On the slow 4G list page, every Next.js run was faster than every React run ($r = 1.00$). For FCP, the difference was significant on the unthrottled detail page in favor of Next.js ($p_{\mathrm{adj}} = 0.015$, $r = 0.58$) and on the slow 4G detail page in favor of React ($p_{\mathrm{adj}} = 0.012$, $r = -0.60$), while the two list-page comparisons were not significant. For the products-visible mark, only the unthrottled list page showed a significant difference ($p_{\mathrm{adj}} = 0.018$, $r = 0.56$).
+	
+	\begin{table}[t]
+		\caption{Mann-Whitney U tests, CSR vs SSR (Holm-adjusted $p$; $r$ = rank-biserial correlation, positive when SSR is faster; Visible = products-visible mark)}
+		\label{tab:stats}
+		\centering
+		\footnotesize
+		\setlength{\tabcolsep}{3pt}
+		\begin{tabular}{@{}lllrrr@{}}
+			\toprule
+			Metric & Page & Condition & $U$ & $p_{\mathrm{adj}}$ & $r$ \\
+			\midrule
+			LCP     & List   & Unthrottled & 337 & 0.002    & $+0.69$ \\
+			LCP     & List   & Slow 4G     & 400 & $<0.001$ & $+1.00$ \\
+			LCP     & Detail & Unthrottled & 348 & $<0.001$ & $+0.74$ \\
+			LCP     & Detail & Slow 4G     & 308 & 0.022    & $+0.54$ \\
+			FCP     & List   & Unthrottled & 261 & 0.407    & $+0.31$ \\
+			FCP     & List   & Slow 4G     & 180 & 1.000    & $-0.10$ \\
+			FCP     & Detail & Unthrottled & 316 & 0.015    & $+0.58$ \\
+			FCP     & Detail & Slow 4G     & 81  & 0.012    & $-0.60$ \\
+			Visible & List   & Unthrottled & 312 & 0.018    & $+0.56$ \\
+			Visible & List   & Slow 4G     & 219 & 1.000    & $+0.10$ \\
+			Visible & Detail & Unthrottled & 245 & 0.686    & $+0.23$ \\
+			Visible & Detail & Slow 4G     & 277 & 0.193    & $+0.39$ \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
 	
 	\section{Discussion}
 	
 	\subsection{Interpretation of Results}
-	The clearest result is that Next.js produced a lower median LCP than React in all four configurations, with reductions between 28.8\% and 50.9\%. This is consistent with the expected behavior of SSR. The server returns HTML that already contains the product content, so the largest element can be painted without waiting for the JavaScript bundle to download, execute, and fetch data. In the React application, the product content appears only after those steps finish.
+	The clearest result is that Next.js produced a lower median LCP than React in all four configurations, with reductions between 28.8\% and 50.9\%. All four differences were statistically significant after correction, with large effect sizes, and on the slow 4G list page the runs of the two applications did not overlap at all. This is consistent with the expected behavior of SSR. The server returns HTML that already contains the product content, so the largest element can be painted without waiting for the JavaScript bundle to download, execute, and fetch data. In the React application, the product content appears only after those steps finish.
 	
-	The custom \texttt{products-visible} measurements point in the same direction. Next.js reached visible product content earlier in all four configurations, but the size of the gap varied. It was large for the unthrottled list page (1274.1~ms against 2266.5~ms) and small elsewhere, for example 1198.8~ms against 1212.2~ms for the list page under slow 4G. These differences are therefore much less pronounced than those in LCP.
+	The \texttt{products-visible} measurements favored Next.js in all four configurations in terms of medians, but the difference was statistically significant only for the unthrottled list page (1274.1~ms against 2266.4~ms, $p_{\mathrm{adj}} = 0.018$). For the other three configurations the differences were not significant after correction, so we cannot conclude that a difference exists there. The slow 4G detail page had an unadjusted $p$-value of 0.039, which does not survive the correction, and the gap for the slow 4G list page was negligible (1198.8~ms against 1212.2~ms).
 	
-	The FCP results are less uniform. Under the unthrottled condition, Next.js had the lower FCP on both pages, but under slow 4G React had the lower FCP on both pages while still having the higher LCP. One possible explanation is that the CSR page paints a minimal shell (for example, a heading) early, which counts as first content, while the product content that determines LCP arrives later. This reading is consistent with our concern during test design that LCP in the React application might capture only the heading, which motivated the custom mark, but we did not test it directly. It does suggest that FCP alone can hide a late-rendering page, and that LCP, together with a content-specific mark, gives a more faithful picture of when users see useful content.
+	The FCP results are mixed. Under the unthrottled condition, Next.js had the lower median FCP on both pages, significantly so on the detail page ($p_{\mathrm{adj}} = 0.015$) but not on the list page ($p_{\mathrm{adj}} = 0.41$). Under slow 4G, React had the lower median FCP on both pages, but the difference was significant only on the detail page ($p_{\mathrm{adj}} = 0.012$). The reversal is therefore supported for one page and not for the other. One possible explanation for the detail page is that the CSR page paints a minimal shell (for example, a heading) early, which counts as first content, while the product content that determines LCP arrives later. This reading is consistent with our concern during test design that LCP in the React application might capture only the heading, which motivated the custom mark, but we did not test it directly. It does suggest that FCP alone can hide a late-rendering page, and that LCP, together with a content-specific mark, gives a more faithful picture of when users see useful content.
 	
-	Next.js also showed a higher median TBT under slow 4G (85.5 and 72.5~ms, against 75.0 and 23.5~ms for React). A possible cause is hydration, since the browser must still run JavaScript to make the server-rendered page interactive, but our data do not isolate this. In absolute terms all TBT values remained small, below 140~ms, so we do not consider this a practically significant disadvantage.
+	Next.js also showed a higher median TBT under slow 4G (85.5 and 72.5~ms, against 75.0 and 23.5~ms for React). We report TBT descriptively only. A possible cause is hydration, since the browser must still run JavaScript to make the server-rendered page interactive, but our data do not isolate this. In absolute terms all TBT values remained small, below 140~ms, so we do not consider this a practically significant disadvantage.
 	
-	Variability also differed between the applications. The React detail page showed the widest spread in the unthrottled condition (LCP from 1114.0 to 7282.2~ms), whereas the Next.js results were tighter on both pages under slow 4G. Because our summary uses medians, single extreme runs do not drive the headline numbers, but the spread suggests that CSR performance depended more on conditions at the time of each run, such as the response time of the live API.
+	Variability also differed between the applications. The React detail page showed the widest spread in the unthrottled condition (LCP from 1114.0 to 7282.2~ms), whereas the Next.js results were tighter on both pages under slow 4G. This suggests that CSR performance depended more on conditions at the time of each run, such as the response time of the live API.
 	
 	\subsection{Comparison with Prior Work}
 	Pati and Zaki~\cite{pati2025} compared React and Next.js using seven pairs of websites and three pairs of web applications, measuring FCP, Time to Interactive (TTI), and Page Load Time (PLT) with the Chrome DevTools Performance panel. They tested three network profiles (4G Fast, 4G Slow, and 3G), each with and without a 6$\times$ CPU slowdown, and took the median of three runs per metric. They reported that the React-minus-Next.js difference was positive for almost all metrics and conditions, apart from a few TTI outliers under the 4G profiles, and that the advantage of Next.js was larger under slower networks and throttled CPUs.
 	
-	Our results agree with theirs in direction for LCP: Next.js was faster in all four of our configurations. Our FCP results partly agree. Under the unthrottled condition Next.js had the lower FCP on both pages, but under slow 4G the order reversed, and React had the lower FCP. This differs from their finding that timing metrics improved with Next.js under slower connectivity. Our higher TBT for Next.js under slow 4G may be related to the TTI outliers they report, since both metrics reflect main-thread activity, but we did not test this.
+	Our results agree with theirs in direction for LCP: Next.js was faster in all four of our configurations. Our FCP results only partly agree. Under the unthrottled condition Next.js had the lower median FCP on both pages, significantly so on the detail page. Under slow 4G, React had the lower median FCP on both pages, significantly so on the detail page, which differs from their finding that timing metrics improved with Next.js under slower connectivity. Our higher TBT for Next.js under slow 4G may be related to the TTI outliers they report, since both metrics reflect main-thread activity, but we did not test this.
 	
 	Several differences in method may explain the divergence. They used manual measurements in DevTools, whereas we used automated Lighthouse runs with simulated throttling. They used a 6$\times$ CPU slowdown, whereas we used 4$\times$. They took the median of 3 runs, whereas we used 20 runs per configuration. They tested many different sites, whereas we tested one application with two pages, deliberately built to differ only in rendering method. They did not report LCP or TBT, and we did not measure TTI, so a direct comparison is possible only for FCP. Finally, they also evaluated SEO scores and user perception through a survey of 67 participants, which are outside the scope of our study, so our results neither support nor contradict those parts of their conclusions.
 	
@@ -202,10 +265,16 @@ Finally, Table~\ref{tab:pv} reports the median time at which the product content
 	
 	\emph{Live external API.} Both applications fetched data from the public DummyJSON API at request time. We chose this to reflect real-world conditions, and we alternated the two applications within each run to spread API variation across both. Even so, API latency fluctuated, including slow first responses that we observed during development, and this adds variance that we did not control.
 	
-	\emph{Scope.} The study covers two pages of a simple product application, one deployment platform, and one rendering mode per framework. Larger applications, other data patterns, caching, or static generation could lead to different conclusions. We also report medians and ranges but did not apply formal statistical tests, so we do not claim statistical significance for the observed differences.
+	\emph{Scope.} The study covers two pages of a simple product application, one deployment platform, and one rendering mode per framework. Larger applications, other data patterns, caching, or static generation could lead to different conclusions. We applied Mann-Whitney tests with Holm correction, but they treat the 20 runs per configuration as independent samples from one machine and one time period, and with a live external API they describe these measurements and do not establish that the differences hold in general. TBT was not tested.
 	
 	\section{Conclusion}
-	Summarize the findings and suggest future work.
+	This paper compared client-side rendering in React with server-side rendering in Next.js using two functionally equivalent applications that differ only in their rendering method. Each application was measured with Lighthouse over 20 runs per page and condition, both unthrottled and under a simulated slow 4G connection with a 4$\times$ CPU slowdown. We set out to test whether the advantages reported for Next.js in earlier work hold under these conditions.
+	
+	The results support those advantages for the primary metric. Next.js had a lower median Largest Contentful Paint than React in all four configurations, with reductions between 28.8\% and 50.9\%, and every difference was statistically significant after Holm correction. The results for other metrics were mixed. FCP was significantly lower for Next.js only on the unthrottled detail page and significantly lower for React only on the slow 4G detail page, with no significant difference on the list page in either condition. Next.js had a higher median Total Blocking Time under slow 4G, although all blocking times stayed below 140~ms. The custom measurement of when product content became visible was significantly lower for Next.js only on the unthrottled list page. These findings suggest that the benefit of SSR is clearest for the time at which the main content appears, and that FCP alone can give a different picture.
+	
+	The study has limitations. All measurements came from a single laptop, the slow 4G condition relied on simulated throttling, both applications depended on a live external API, and the statistical tests treat runs as independent samples. The tested applications were also small, with two pages and one rendering mode per framework. The conclusions should therefore be read as evidence from a controlled replication and not as a general ranking of the two approaches.
+	
+	Future work could address these limitations by repeating the measurements on several devices and with real network throttling, and by testing larger applications. It could also include other rendering modes such as static generation and caching, and additional metrics such as interactivity after load.
 	
 	\begin{thebibliography}{6}
 		\bibitem{pati2025}
@@ -224,7 +293,7 @@ Finally, Table~\ref{tab:pv} reports the median time at which the product content
 		V.~Jain, ``Server-side rendering vs. client-side rendering: A comprehensive analysis,'' \textit{Int. J. Innov. Res. Creative Technol. (IJIRCT)}, vol.~7, no.~2, 2021.
 		
 		\bibitem{lokhande}
-		J.~Lokhande, S.~Mantri, and Y.~Hande, ``A comparative analysis of client side rendering and server side rendering,'' SSRN preprint, \textbf{[year]}. [Online]. Available: \url{https://ssrn.com/abstract=5832362}
+		J.~Lokhande, S.~Mantri, and Y.~Hande, ``A comparative analysis of client side rendering and server side rendering,'' SSRN, Dec. 2025. [Online]. Available: \url{https://ssrn.com/abstract=5832362}
 	\end{thebibliography}
 	
 \end{document}
