@@ -1,0 +1,11 @@
+\documentclass{article}
+
+\begin{document}
+	
+	\begin{abstract}
+		
+		it is claimed that SSR is faster but it completely depends upon how it has been tested and previous studies lack LCP, TBT and statistical tests on timing. i have built two apps , one with react and on with next.js with each page and component identical in every aspect but the only difference among them is their methodology . React renders on browser side means that the whole javascript bundle runs on the browser while next.js tends to render on server side sending the whole html already built in server to the browser. i examined those apps under unthrottled and slow 4G network, performing 20 runs on each page totaling of 160 runs. then i analyzed them by medians, Mann-Whitney U test and holm correction. and from my results i found out that LCP for next.js in all four congigurations was very better as compared to react with significant statistical difference of 28.8\% to 50.9\% . but the shocking is part is the FCP which sometime can be a tough competitor for next.js like in the product visible page it was mixed for both react and next.js. so next.js deliver  the main content faster but for the fcp it can be tough choice about metrics.
+		
+	\end{abstract}
+	
+\end{document}
